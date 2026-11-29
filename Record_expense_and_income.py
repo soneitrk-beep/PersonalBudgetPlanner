@@ -119,3 +119,44 @@ def view_records(data):
             if r["day"] == day:
                 note = f" - {r['note']}" if r["note"] else ""
                 print(f"   {r['category']}: {money(r['amount'], r['currency'])}{note}")
+
+def delete_expense(data):
+
+    if len(data["records"]) == 0:
+        print("No expenses to delete.")
+        return
+
+    print("\n========== Your Expenses ==========")
+
+    number = 1
+
+    for record in data["records"]:
+        print(number, ".", end=" ")
+        print("Day", record["day"], "-", record["category"],
+              "-", money(record["amount"], record["currency"]))
+
+        number += 1
+
+    choice = input("\nWhich expense do you want to delete? (blank to go back): ")
+
+    if choice == "":
+        return
+
+    if choice.isdigit():
+        choice = int(choice)
+
+        if choice >= 1 and choice <= len(data["records"]):
+
+            deleted = data["records"].pop(choice - 1)
+
+            save_expenses(data)
+
+            print("\nExpense deleted successfully!")
+            print("Deleted:", deleted["category"])
+
+        else:
+            print("Invalid expense number.")
+
+    else:
+        print("Please enter a valid number.")
+
