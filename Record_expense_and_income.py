@@ -93,4 +93,5 @@ def view_records(data):
         for r in data["records"]:
             if r["day"] == day:
                 note = f" - {r['note']}" if r["note"] else ""
+                print(f"   {r['category']}: {money(r['amount'], r['currency'])}{note}")
 
