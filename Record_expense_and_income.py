@@ -7,78 +7,103 @@ from set_budget import get_amount, money
 
 EXPENSE_FILE = "expenses.json"
 
-
-# ---------- Saving / loading ----------
 def load_expenses():
     today = date.today()
+
     if os.path.exists(EXPENSE_FILE):
-        with open(EXPENSE_FILE, "r") as f:
-            data = json.load(f)
-        if data.get("year") == today.year and data.get("month") == today.month:
+        with open(EXPENSE_FILE, "r") as file:
+            data = json.load(file)
+
+        if data["year"] == today.year and data["month"] == today.month:
             return data
-    return {"year": today.year, "month": today.month, "records": []}
+
+    return {
+        "year": today.year,
+        "month": today.month,
+        "records": []
+    }
 
 
 def save_expenses(data):
-    with open(EXPENSE_FILE, "w") as f:
-        json.dump(data, f, indent=4)
+    with open(EXPENSE_FILE, "w") as file:
+        json.dump(data, file, indent=4)
+
 
 def get_day(max_day):
     while True:
-        value = input(f"Day of the month 1-{max_day} (blank to go back): ")
-        if value == "":
+        day = input(f"Enter day (1-{max_day}), or blank to go back: ")
+
+        if day == "":
             return None
-        try:
-            day = int(value)
-        except ValueError:
-            print("Please enter a whole number.")
-            continue
-        if day >= 1 and day <= max_day:
-            return day
-        print(f"Day must be between 1 and {max_day}.")
+
+        if day.isdigit():
+            day = int(day)
+
+            if day >= 1 and day <= max_day:
+                return day
+
+        print("Invalid day. Please try again.")
 
 
 def pick_category(budgets):
-    names = list(budgets.keys())
     while True:
         print("\nYour categories:")
-        number = 1
-        for name in names:
-            print(f"{number}. {name}")
-            number += 1
-        choice = input("Enter a number (blank to go back): ")
+
+        names = list(budgets.keys())
+
+        for i in range(len(names)):
+            print(i + 1, ".", names[i])
+
+        choice = input("Choose a category number, or blank to go back: ")
+
         if choice == "":
             return None
-        try:
-            number = int(choice)
-        except ValueError:
-            number = 0
-        if number >= 1 and number <= len(names):
-            return names[number - 1]
-        print("Please pick a number from the list.")
+
+        if choice.isdigit():
+            choice = int(choice)
+
+            if choice >= 1 and choice <= len(names):
+                return names[choice - 1]
+
+        print("Invalid choice. Please try again.")
+
 
 def add_expense(budgets, data):
-    days_in_month = calendar.monthrange(data["year"], data["month"])[1]
 
-    day = get_day(days_in_month)
+    max_day = calendar.monthrange(data["year"], data["month"])[1]
+
+    day = get_day(max_day)
+
     if day is None:
         return
+
     category = pick_category(budgets)
+
     if category is None:
         return
 
     currency = budgets[category]["currency"]
-    amount = get_amount(f"Amount spent on {category} in {currency} (blank to go back): ")
+
+    amount = get_amount("Enter amount spent: ")
+
     if amount is None:
         return
-    note = input("Note (optional): ").strip()
 
-    data["records"].append(
-        {"day": day, "category": category, "amount": amount,
-         "currency": currency, "note": note}
-    )
+    note = input("Enter a note (optional): ")
+
+    expense = {
+        "day": day,
+        "category": category,
+        "amount": amount,
+        "currency": currency,
+        "note": note
+    }
+
+    data["records"].append(expense)
+
     save_expenses(data)
-    print(f"Saved {money(amount, currency)} for {category} on day {day}.")
+
+    print("Expense saved successfully!")
 
 
 def view_records(data):
@@ -94,4 +119,3 @@ def view_records(data):
             if r["day"] == day:
                 note = f" - {r['note']}" if r["note"] else ""
                 print(f"   {r['category']}: {money(r['amount'], r['currency'])}{note}")
-
