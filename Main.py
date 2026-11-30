@@ -35,7 +35,7 @@ def budget_menu():
         print("2. Add or change budget")
         print("3. Show budget")
         print("4. Add expense")
-        print('5. Delete expense")
+        print("5. Delete expense")
         print("6. View all expenses")
         print("7. Show remaining balance")
         print("8. Exit")
@@ -68,7 +68,7 @@ def budget_menu():
                 print("Please set a budget first (option 1).")
             else:
                 add_expense(budgets, data)
-        elif choice == '5":
+        elif choice == "5":
             delete_expense(data)
         elif choice == "6":
             view_records(data)
