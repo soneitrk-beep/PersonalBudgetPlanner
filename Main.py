@@ -2,7 +2,7 @@ import json
 import os
 
 from set_budget import *
-from Record_expense_and_income import *
+from Record_expense import *
 from Show_remaining_balance import show_remaining_balance
 
 BUDGET_FILE = "budgets.json"
